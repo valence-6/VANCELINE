@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANCELINE - Watch & Earn</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:white;padding:15px}
+.header{background:linear-gradient(135deg,#7c3aed,#db2777);padding:20px;border-radius:15px;text-align:center}
+.header h1{font-size:28px;letter-spacing:2px}
+.balance{background:#1e293b;padding:15px;border-radius:12px;margin:15px 0;display:flex;justify-content:space-between;align-items:center}
+.balance b{font-size:22px;color:#22c55e}
+.video{background:#1e293b;border-radius:12px;overflow:hidden;margin-bottom:15px}
+.video img{width:100%;height:160px;object-fit:cover}
+.video-info{padding:12px}
+.video-info h3{font-size:16px;margin-bottom:5px}
+.video-info p{color:#94a3b8;font-size:13px}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:#7c3aed;color:white;font-weight:bold;font-size:16px;margin-top:10px}
+button:disabled{background:#475569}
+.timer{color:#facc15;font-weight:bold;text-align:center;margin-top:8px}
+.withdraw{background:#22c55e}
+input{width:100%;padding:12px;border-radius:10px;border:none;margin-top:10px;color:black}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>VANCELINE</h1>
+<p>Watch Video • Earn Money • Withdraw</p>
+</div>
+
+<div class="balance">
+<div><small>Salio Lako</small><br><b id="bal">TZS 0</b></div>
+<div><small>Videos</small><br><b id="count">0</b></div>
+</div>
+
+<div id="videos"></div>
+
+<div style="background:#1e293b;padding:15px;border-radius:12px;margin-top:10px">
+<h3>Kutoa Pesa - M-Pesa / Tigo Pesa</h3>
+<input id="phone" placeholder="Namba ya simu 07XX XXX XXX">
+<input id="amount" type="number" placeholder="Kiasi - Chini TZS 1000">
+<button class="withdraw" onclick="withdraw()">OMBA MALIPO</button>
+<p id="msg" style="text-align:center;margin-top:10px;color:#22c55e"></p>
+</div>
+
+<script>
+let balance = parseInt(localStorage.getItem('v_bal')||0);
+let watched = parseInt(localStorage.getItem('v_count')||0);
+const vids = [
+{title:"Tangazo la Biashara - Coca Cola",img:"https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=600",earn:50},
+{title:"Simu Mpya - Tecno Spark 2026",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",earn:50},
+{title:"Jinsi ya Kupata Pesa Mtandaoni",img:"https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=600",earn:100},
+{title:"Muziki Mpya - Diamond Platnumz",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600",earn:50},
+{title:"Michezo - Yanga vs Simba",img:"https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=600",earn:100},
+];
+function render(){
+document.getElementById('bal').innerText='TZS '+balance;
+document.getElementById('count').innerText=watched;
+document.getElementById('videos').innerHTML=vids.map((v,i)=>`
+<div class="video"><img src="${v.img}"><div class="video-info"><h3>${v.title}</h3><p>Angalia sekunde 15 • Pata TZS ${v.earn}</p><button id="btn${i}" onclick="watch(${i},${v.earn})">▶ TAZAMA VIDEO</button><div class="timer" id="timer${i}"></div></div></div>`).join('');
+}
+function watch(i,earn){
+let btn=document.getElementById('btn'+i);
+btn.disabled=true;
+let t=15;
+let timer=document.getElementById('timer'+i);
+timer.innerText='Tafadhali subiri... '+t+' sekunde';
+let iv=setInterval(()=>{
+t--; timer.innerText='Tafadhali subiri... '+t+' sekunde';
+if(t<=0){clearInterval(iv); balance+=earn; watched++; localStorage.setItem('v_bal',balance); localStorage.setItem('v_count',watched); render(); alert('Hongera! Umepata TZS '+earn); }
+},1000);
+}
+function withdraw(){
+let phone=document.getElementById('phone').value;
+let amt=parseInt(document.getElementById('amount').value);
+if(!phone||!amt) return alert('Jaza namba na kiasi');
+if(amt<1000) return alert('Kiwango cha chini ni TZS 1000');
+if(amt>balance) return alert('Salio halitoshi');
+balance-=amt; localStorage.setItem('v_bal',balance); render();
+document.getElementById('msg').innerText='Ombi lako la TZS '+amt+' kwenda '+phone+' limepokelewa! Utapokea ndani ya masaa 24.';
+}
+render();
+</script>
+</body>
+</html>
